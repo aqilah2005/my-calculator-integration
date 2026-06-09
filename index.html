@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Integrator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.0/math.js"></script>
+    <script src="https://unpkg.com/function-plot/dist/function-plot.js"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .controls { margin-bottom: 20px; background: #f4f4f4; padding: 15px; border-radius: 8px; }
+        input { padding: 8px; margin: 5px; width: 200px; }
+        button { padding: 8px 15px; cursor: pointer; }
+        #plot { width: 600px; height: 400px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+
+    <h2>Simple Integration Calculator</h2>
+    
+    <div class="controls">
+        <input type="text" id="fn" placeholder="f(x) e.g. x^2" value="x^2">
+        <input type="number" id="lower" placeholder="Lower bound" value="0">
+        <input type="number" id="upper" placeholder="Upper bound" value="2">
+        <button onclick="calculate()">Calculate</button>
+        <p>Result: <span id="result">-</span></p>
+    </div>
+
+    <div id="plot"></div>
+
+    <script>
+        function calculate() {
+            const expression = document.getElementById('fn').value;
+            const a = parseFloat(document.getElementById('lower').value);
+            const b = parseFloat(document.getElementById('upper').value);
+
+            try {
+                // Compile the expression
+                const f = math.compile(expression);
+                
+                // Numerical integration using trapezoidal rule (simpler for basic implementation)
+                const steps = 1000;
+                const dx = (b - a) / steps;
+                let area = 0;
+                for (let i = 0; i < steps; i++) {
+                    let x = a + i * dx;
+                    area += f.evaluate({x: x}) * dx;
+                }
+
+                document.getElementById('result').innerText = area.toFixed(4);
+
+                // Update Plot
+                functionPlot({
+                    target: '#plot',
+                    data: [{
+                        fn: expression,
+                        nSamples: 1000
+                    }],
+                    yAxis: {domain: [-2, 10]},
+                    xAxis: {domain: [a - 1, b + 1]}
+                });
+
+            } catch (err) {
+                alert("Invalid expression. Please use 'x' as the variable.");
+            }
+        }
+
+        // Initial plot
+        calculate();
+    </script>
+</body>
+</html>
